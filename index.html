@@ -4,21 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="description" content="Modern File Manager - Secure and efficient file management system">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#09090b">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Performance optimizations -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <title>Modern File Manager</title>
+    <title>Bucket Storage</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="shadcn-theme.css">
 </head>
 <body>
     <!-- Login Screen -->
     <div id="loginScreen">
         <div class="login-container">
             <div class="login-header">
-                <div class="login-title">$ FILE_MANAGER</div>
-                <div class="login-subtitle">// ACCESS CONTROL SYSTEM</div>
+                <div class="login-title">Bucket Storage</div>
+                <div class="login-subtitle">Secure academic file management</div>
             </div>
 
             <!-- Login Form -->
@@ -91,17 +92,17 @@
             <button class="btn btn-secondary" onclick="toggleMobileSidebar()" id="mobileMenuBtn" style="display: none;">
                 [☰] MENU
             </button>
-            <h1>$ FILE_MANAGER_V1.0</h1>
+            <h1>Bucket Storage</h1>
             <div class="header-actions">
                 <button class="btn btn-secondary" onclick="toggleTheme()" id="themeToggleBtn" title="Toggle Light/Dark Mode">
                     <span id="themeIcon">[☀]</span>
                 </button>
                 <div id="userInfo" style="margin-right: 20px;"></div>
                 <button class="btn btn-primary" onclick="showUploadModal()">
-                    [↑] UPLOAD
+                    Upload
                 </button>
                 <button class="btn btn-secondary" onclick="showNewFolderModal()">
-                    [+] NEW_DIR
+                    New folder
                 </button>
             </div>
         </div>
@@ -109,9 +110,9 @@
         <!-- Toolbar -->
         <div class="toolbar">
             <div class="breadcrumb" id="breadcrumb">
-                <div class="breadcrumb-item" onclick="navigateTo('home')">~/ HOME</div>
+                <div class="breadcrumb-item" onclick="navigateTo('home')">Home</div>
             </div>
-            <input type="text" class="search-box" placeholder="$ search..." id="searchBox" oninput="searchFiles()">
+            <input type="text" class="search-box" placeholder="Search files..." id="searchBox" oninput="searchFiles()">
             <div class="view-controls">
                 <button class="view-btn active" onclick="setView('grid')" id="gridBtn">[GRID]</button>
                 <button class="view-btn" onclick="setView('list')" id="listBtn">[LIST]</button>
@@ -119,9 +120,9 @@
         </div>
 
         <div class="bucket-current" id="currentBucketInfo">
-            <strong id="currentBucketName">// SELECT A BUCKET</strong>
+            <strong id="currentBucketName">Select a bucket</strong>
             <span id="currentBucketDescription"></span>
-            <button class="btn btn-cancel bucket-delete-btn" onclick="deleteCurrentBucket()">[DELETE_BUCKET]</button>
+            <button class="btn btn-cancel bucket-delete-btn" onclick="deleteCurrentBucket()">Delete bucket</button>
         </div>
         
         <!-- Multi-select hint -->
@@ -137,13 +138,13 @@
             <!-- Sidebar -->
             <div class="sidebar" id="sidebar">
                 <div class="sidebar-section bucket-section">
-                    <div class="sidebar-title">// BUCKETS</div>
+                    <div class="sidebar-title">Buckets</div>
                     <div id="bucketList" class="bucket-list"></div>
-                    <button class="btn btn-secondary bucket-create-btn" onclick="showNewBucketModal()">[+] NEW_BUCKET</button>
+                    <button class="btn btn-secondary bucket-create-btn" onclick="showNewBucketModal()">+ New bucket</button>
                 </div>
 
                 <div class="sidebar-section">
-                    <div class="sidebar-title">// QUICK ACCESS</div>
+                    <div class="sidebar-title">Quick access</div>
                     <div class="sidebar-item active" onclick="filterByType('all')">
                         > ALL FILES
                     </div>
@@ -156,7 +157,7 @@
                 </div>
 
                 <div class="sidebar-section">
-                    <div class="sidebar-title">// FILE TYPES</div>
+                    <div class="sidebar-title">File types</div>
                     <div class="sidebar-item" onclick="filterByType('image')">
                         > IMAGES
                     </div>
