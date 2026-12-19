@@ -176,9 +176,14 @@ body {
 
 /* Full-page split login */
 #loginScreen {
+    height: 100dvh;
     min-height: 100svh;
+    max-height: none;
     padding: clamp(16px, 4vw, 56px);
     align-items: stretch;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .login-shell {
@@ -271,7 +276,7 @@ body {
 }
 
 @media (max-width: 760px) {
-    #loginScreen { padding: 0; align-items: flex-start; overflow-y: auto; }
+    #loginScreen { padding: 0; align-items: flex-start; }
     .login-shell {
         min-height: 100svh;
         grid-template-columns: 1fr;
@@ -315,4 +320,15 @@ body {
     .bucket-list, .file-grid { grid-template-columns: 1fr; }
     .login-shell .login-title { font-size: 24px; }
     .login-info-panel h1 { font-size: 30px; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+    #loginScreen { align-items: flex-start; padding: 12px 20px; }
+    .login-shell { min-height: 0; margin: 0 auto; }
+    .login-info-panel { padding: 24px 32px; }
+    .login-info-panel h1 { font-size: 30px; }
+    .login-info-copy { margin: 14px 0 18px; font-size: 13px; line-height: 1.5; }
+    .login-feature-list { gap: 8px; }
+    .login-info-footnote { padding-top: 18px; }
+    .login-shell > .login-container { padding: 24px 32px; justify-content: flex-start; }
 }
