@@ -9,6 +9,7 @@
     <!-- Performance optimizations -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0">
     <title>Bucket Storage</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="shadcn-theme.css?v=scroll-fix">
@@ -139,6 +140,51 @@
             <span id="currentBucketDescription"></span>
             <button class="btn btn-cancel bucket-delete-btn" onclick="deleteCurrentBucket()">Delete bucket</button>
         </div>
+
+        <!-- Dashboard blocks -->
+        <section class="dashboard-blocks" aria-label="Dashboard overview">
+            <div class="dashboard-heading">
+                <div>
+                    <p class="dashboard-eyebrow">Overview</p>
+                    <h2>Workspace summary</h2>
+                </div>
+                <button class="btn btn-secondary dashboard-refresh" onclick="renderDashboardBlocks()">
+                    <span class="material-symbols-rounded">refresh</span> Refresh
+                </button>
+            </div>
+            <div class="dashboard-stats">
+                <article class="dashboard-card">
+                    <div class="dashboard-card-icon blue"><span class="material-symbols-rounded">inventory_2</span></div>
+                    <div><p>Total buckets</p><strong id="dashboardBucketCount">0</strong></div>
+                </article>
+                <article class="dashboard-card">
+                    <div class="dashboard-card-icon violet"><span class="material-symbols-rounded">folder_open</span></div>
+                    <div><p>Total folders</p><strong id="dashboardFolderCount">0</strong></div>
+                </article>
+                <article class="dashboard-card">
+                    <div class="dashboard-card-icon emerald"><span class="material-symbols-rounded">description</span></div>
+                    <div><p>Stored files</p><strong id="dashboardFileCount">0</strong></div>
+                </article>
+                <article class="dashboard-card">
+                    <div class="dashboard-card-icon amber"><span class="material-symbols-rounded">database</span></div>
+                    <div><p>Storage used</p><strong id="dashboardStorageUsed">0 B</strong></div>
+                </article>
+            </div>
+            <div class="dashboard-lower-grid">
+                <article class="dashboard-panel">
+                    <div class="dashboard-panel-heading"><h3>Quick actions</h3><span class="material-symbols-rounded">bolt</span></div>
+                    <div class="dashboard-actions">
+                        <button class="dashboard-action" onclick="showUploadModal()"><span class="material-symbols-rounded">upload_file</span><span>Upload files</span></button>
+                        <button class="dashboard-action" onclick="showNewFolderModal()"><span class="material-symbols-rounded">create_new_folder</span><span>New folder</span></button>
+                        <button class="dashboard-action" onclick="showNewBucketModal()"><span class="material-symbols-rounded">add_box</span><span>New bucket</span></button>
+                    </div>
+                </article>
+                <article class="dashboard-panel">
+                    <div class="dashboard-panel-heading"><h3>Recent files</h3><span class="material-symbols-rounded">schedule</span></div>
+                    <div id="dashboardRecentFiles" class="dashboard-recent-list"><span class="dashboard-empty">No files yet</span></div>
+                </article>
+            </div>
+        </section>
         
         <!-- Multi-select hint -->
         <div style="padding: 8px 20px; font-size: 11px; color: var(--text-tertiary); text-align: center; border-bottom: 1px solid var(--border-color-alpha);">

@@ -1608,6 +1608,7 @@ async function createBucket() {
     closeModal('newBucketModal');
     nameInput.value = '';
     descriptionInput.value = '';
+    renderDashboardBlocks();
     selectBucket(id);
     showStatus(`Bucket ${name} created`, 'success');
 }
@@ -1624,8 +1625,36 @@ async function deleteCurrentBucket() {
     currentPath = 'home';
     currentFolderId = null;
     updateBucketInfo();
+    renderDashboardBlocks();
     renderFiles();
     showStatus(`Bucket ${bucket.name} deleted`, 'success');
+}
+
+function renderDashboardBlocks() {
+    const bucketCount = document.getElementById('dashboardBucketCount');
+    const folderCount = document.getElementById('dashboardFolderCount');
+    const fileCount = document.getElementById('dashboardFileCount');
+    const storageUsed = document.getElementById('dashboardStorageUsed');
+    const recentFiles = document.getElementById('dashboardRecentFiles');
+    if (!bucketCount || !folderCount || !fileCount || !storageUsed || !recentFiles) return;
+
+    const storedFiles = files.filter((file) => file.type !== 'folder');
+    const totalBytes = storedFiles.reduce((sum, file) => sum + (Number(file.sizeBytes) || 0), 0);
+    bucketCount.textContent = buckets.length;
+    folderCount.textContent = folders.length;
+    fileCount.textContent = storedFiles.length;
+    storageUsed.textContent = formatFileSize(totalBytes);
+
+    const recent = [...storedFiles]
+        .sort((a, b) => new Date(b.modified || 0) - new Date(a.modified || 0))
+        .slice(0, 4);
+    recentFiles.innerHTML = recent.length ? recent.map((file) => `
+        <div class="dashboard-recent-item">
+            <span class="material-symbols-rounded">description</span>
+            <span class="dashboard-recent-name" title="${file.name}">${file.name}</span>
+            <span class="dashboard-recent-meta">${formatFileSize(file.sizeBytes || 0)}</span>
+        </div>
+    `).join('') : '<span class="dashboard-empty">No files yet</span>';
 }
 
 // Load files from database
@@ -1638,6 +1667,7 @@ async function loadFilesFromDB() {
             folderId: file.folderId || null
         }));
         folders = await fileDB.getFolders();
+        renderDashboardBlocks();
     } catch (error) {
         console.error('Error loading files:', error);
     }
@@ -2718,6 +2748,7 @@ async function createFolder() {
             }
             await fileDB.addFolder(newFolder);
             folders = await fileDB.getFolders();
+            renderDashboardBlocks();
             renderFiles();
             closeModal('newFolderModal');
             document.getElementById('folderNameInput').value = '';
