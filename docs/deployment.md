@@ -2,7 +2,10 @@
 
 This project can be deployed to GitHub Pages because it uses only HTML, CSS, JavaScript, and browser IndexedDB.
 
-## Local verification
+## Vercel deployment
+
+The deployed project is available at `https://bucket-storage.vercel.app`.
+
 
 ```bash
 cd /home/akuseptian/bucket-repo

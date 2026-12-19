@@ -45,6 +45,37 @@ This is a static browser application. Accounts, bucket metadata, folders, and fi
 
 See `docs/data-model.md`, `docs/deployment.md`, and `tests/bucket-smoke.md` for the data contract, deployment checks, and acceptance checklist.
 
+## Deployment Vercel
+
+Project ini dapat diakses melalui Vercel: [https://bucket-storage.vercel.app](https://bucket-storage.vercel.app)
+
+
+The following screenshots show the deployed mobile interface, bucket navigation, upload dialog, and split login page.
+
+### Dashboard and Bucket Navigation
+
+![Dashboard bucket navigation](assets/dashboard-buckets.jpg)
+
+### Upload Files Dialog
+
+![Upload files dialog](assets/upload-modal.jpg)
+
+### Split Login Page
+
+![Split login page](assets/login-page.jpg)
+
+### Mobile Dashboard
+
+![Mobile dashboard](assets/dashboard-mobile.jpg)
+
+### Mobile Login Page
+
+![Mobile login page](assets/login-mobile.jpg)
+
+### Dashboard Overview
+
+![Dashboard overview](assets/dashboard-overview.jpg)
+
 ## Default Admin Account
 
 - **Username:** `admin`
