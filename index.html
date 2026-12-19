@@ -16,11 +16,25 @@
 <body>
     <!-- Login Screen -->
     <div id="loginScreen">
-        <div class="login-container">
-            <div class="login-header">
-                <div class="login-title">Bucket Storage</div>
-                <div class="login-subtitle">Secure academic file management</div>
-            </div>
+        <div class="login-shell">
+            <section class="login-info-panel" aria-label="System information">
+                <div class="login-brand-mark">BS</div>
+                <p class="login-eyebrow">BUCKET STORAGE</p>
+                <h1>Organize your academic files in one place.</h1>
+                <p class="login-info-copy">A focused workspace for managing academic documents, lecturer materials, administration files, and archives.</p>
+                <div class="login-feature-list">
+                    <div class="login-feature"><span>✓</span><span>Five ready-to-use academic buckets</span></div>
+                    <div class="login-feature"><span>✓</span><span>Folder-based file organization</span></div>
+                    <div class="login-feature"><span>✓</span><span>Fast search with browser-local storage</span></div>
+                </div>
+                <p class="login-info-footnote">Private by default. Your data stays in this browser.</p>
+            </section>
+
+            <section class="login-container" aria-label="Sign in form">
+                <div class="login-header">
+                    <div class="login-title">Welcome back</div>
+                    <div class="login-subtitle">Sign in to continue to your workspace</div>
+                </div>
 
             <!-- Login Form -->
             <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
@@ -81,6 +95,7 @@
                     </a>
                 </span>
             </div>
+            </section>
         </div>
     </div>
 
