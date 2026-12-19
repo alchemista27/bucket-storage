@@ -43,6 +43,9 @@ body {
     color: var(--text-primary);
     padding: 24px;
     letter-spacing: normal;
+    align-items: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 #loginScreen { background: var(--bg-primary); }
@@ -61,12 +64,17 @@ body {
 .container {
     max-width: 1440px;
     width: 100%;
+    height: auto;
+    min-height: calc(100svh - 48px);
     border: 1px solid var(--border-color-alpha);
     border-radius: var(--radius);
     background: var(--bg-secondary);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
-    overflow: hidden;
+    overflow: visible;
 }
+
+#appContainer { min-height: calc(100svh - 48px); align-items: stretch; }
+.main-content { min-height: 420px; flex: 1 1 auto; overflow: visible; }
 
 .header {
     min-height: 72px;
@@ -160,7 +168,8 @@ body {
 
 @media (max-width: 768px) {
     body { padding: 0; }
-    .container { min-height: 100vh; border-radius: 0; border-left: 0; border-right: 0; }
+    .container { min-height: 100svh; border-radius: 0; border-left: 0; border-right: 0; }
+    #appContainer { min-height: 100svh; }
     .header { padding: 14px 16px; }
     .header h1 { font-size: 15px; }
 }
