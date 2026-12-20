@@ -106,9 +106,15 @@
         <!-- Header -->
         <div class="header">
             <button class="btn btn-secondary" onclick="toggleMobileSidebar()" id="mobileMenuBtn" style="display: none;">
-                [☰] MENU
+                <span aria-hidden="true">[☰]</span><span class="mobile-menu-label">MENU</span>
             </button>
-            <h1>Bucket Storage</h1>
+            <div class="header-brand">
+                <div class="header-brand-mark">BS</div>
+                <div>
+                    <p class="header-eyebrow">BUCKET STORAGE</p>
+                    <h1>Workspace</h1>
+                </div>
+            </div>
             <div class="header-actions">
                 <button class="btn btn-secondary" onclick="toggleTheme()" id="themeToggleBtn" title="Toggle Light/Dark Mode">
                     <span id="themeIcon">[☀]</span>
@@ -122,6 +128,69 @@
                 </button>
             </div>
         </div>
+
+        <div class="workspace-layout">
+            <!-- Mobile Sidebar Overlay -->
+            <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()" style="display: none;"></div>
+
+            <!-- Workspace Sidebar -->
+            <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+                <div class="sidebar-brand">
+                    <div class="sidebar-brand-mark">BS</div>
+                    <div class="sidebar-brand-copy">
+                        <span class="sidebar-brand-name">Bucket Storage</span>
+                        <span class="sidebar-brand-status">// ONLINE WORKSPACE</span>
+                    </div>
+                    <button class="sidebar-collapse-btn" onclick="toggleSidebar()" aria-label="Collapse sidebar" title="Collapse sidebar">
+                        <span aria-hidden="true">‹</span>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav" aria-label="Workspace menu">
+                    <div class="sidebar-title">Workspace</div>
+                    <button class="sidebar-item active" onclick="filterByType('all', this)" data-filter="all">
+                        <span class="sidebar-item-icon" aria-hidden="true">▦</span><span class="sidebar-item-label">ALL FILES</span>
+                    </button>
+                    <button class="sidebar-item" onclick="filterByType('recent', this)" data-filter="recent">
+                        <span class="sidebar-item-icon" aria-hidden="true">◷</span><span class="sidebar-item-label">RECENT</span>
+                    </button>
+                    <button class="sidebar-item" onclick="filterByType('starred', this)" data-filter="starred">
+                        <span class="sidebar-item-icon" aria-hidden="true">★</span><span class="sidebar-item-label">STARRED</span>
+                    </button>
+                </nav>
+
+                <div class="sidebar-section bucket-section">
+                    <div class="sidebar-title">Buckets</div>
+                    <div id="bucketList" class="bucket-list"></div>
+                    <button class="btn btn-secondary bucket-create-btn" onclick="showNewBucketModal()">
+                        <span aria-hidden="true">+</span><span class="sidebar-item-label">NEW BUCKET</span>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav sidebar-file-types" aria-label="File type filters">
+                    <div class="sidebar-title">File types</div>
+                    <button class="sidebar-item" onclick="filterByType('image', this)" data-filter="image">
+                        <span class="sidebar-item-icon" aria-hidden="true">◉</span><span class="sidebar-item-label">IMAGES</span>
+                    </button>
+                    <button class="sidebar-item" onclick="filterByType('document', this)" data-filter="document">
+                        <span class="sidebar-item-icon" aria-hidden="true">▤</span><span class="sidebar-item-label">DOCUMENTS</span>
+                    </button>
+                    <button class="sidebar-item" onclick="filterByType('video', this)" data-filter="video">
+                        <span class="sidebar-item-icon" aria-hidden="true">▶</span><span class="sidebar-item-label">VIDEOS</span>
+                    </button>
+                    <button class="sidebar-item" onclick="filterByType('audio', this)" data-filter="audio">
+                        <span class="sidebar-item-icon" aria-hidden="true">♫</span><span class="sidebar-item-label">AUDIO</span>
+                    </button>
+                </nav>
+
+                <div class="storage-info" onclick="showStorageChart()" role="button" tabindex="0" title="View storage breakdown">
+                    <div class="storage-text">// STORAGE USED</div>
+                    <div class="storage-bar"><div class="storage-fill" style="width: 0%"></div></div>
+                    <div class="storage-text">0 B / 5 GB</div>
+                </div>
+            </aside>
+
+            <main class="workspace-main">
 
         <!-- Toolbar -->
         <div class="toolbar">
@@ -191,63 +260,13 @@
             💡 TIP: Hold CTRL (CMD on Mac) and click to select multiple files
         </div>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Mobile Sidebar Overlay -->
-            <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()" style="display: none;"></div>
-            
-            <!-- Sidebar -->
-            <div class="sidebar" id="sidebar">
-                <div class="sidebar-section bucket-section">
-                    <div class="sidebar-title">Buckets</div>
-                    <div id="bucketList" class="bucket-list"></div>
-                    <button class="btn btn-secondary bucket-create-btn" onclick="showNewBucketModal()">+ New bucket</button>
-                </div>
-
-                <div class="sidebar-section">
-                    <div class="sidebar-title">Quick access</div>
-                    <div class="sidebar-item active" onclick="filterByType('all')">
-                        > ALL FILES
-                    </div>
-                    <div class="sidebar-item" onclick="filterByType('recent')">
-                        > RECENT
-                    </div>
-                    <div class="sidebar-item" onclick="filterByType('starred')">
-                        > STARRED
-                    </div>
-                </div>
-
-                <div class="sidebar-section">
-                    <div class="sidebar-title">File types</div>
-                    <div class="sidebar-item" onclick="filterByType('image')">
-                        > IMAGES
-                    </div>
-                    <div class="sidebar-item" onclick="filterByType('document')">
-                        > DOCUMENTS
-                    </div>
-                    <div class="sidebar-item" onclick="filterByType('video')">
-                        > VIDEOS
-                    </div>
-                    <div class="sidebar-item" onclick="filterByType('audio')">
-                        > AUDIO
-                    </div>
-                </div>
-
-                <div class="storage-info" onclick="showStorageChart()" style="cursor: pointer;" title="Click to view storage breakdown">
-                    <div class="storage-text">// STORAGE USED</div>
-                    <div class="storage-bar">
-                        <div class="storage-fill" style="width: 0%"></div>
-                    </div>
-                    <div class="storage-text">0 B / 5 GB</div>
-                </div>
-            </div>
-
             <!-- File Area -->
-            <div class="file-area">
+            <section class="file-area" aria-label="Files and folders">
                 <div class="file-grid" id="fileArea">
                     <!-- Files will be populated here by JavaScript -->
                 </div>
-            </div>
+            </section>
+            </main>
         </div>
     </div>
     </div>

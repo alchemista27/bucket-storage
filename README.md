@@ -41,7 +41,7 @@ Then open `http://127.0.0.1:8080/index.html`.
 
 ## Persistence Limitation
 
-This is a static browser application. Accounts, bucket metadata, folders, and file contents are stored in IndexedDB on the current browser/device. A public deployment makes the interface accessible, but it does not provide centralized multi-user cloud storage. Clear the site's IndexedDB from browser DevTools to reset the local demo data.
+The application uses a cloud API when deployed with Vercel: file binaries are stored in Cloudinary and bucket/folder/file metadata is stored in Neon PostgreSQL. If the API is unavailable (for example when using the plain Python static server), it falls back to IndexedDB for local demos.
 
 See `docs/data-model.md`, `docs/deployment.md`, and `tests/bucket-smoke.md` for the data contract, deployment checks, and acceptance checklist.
 
@@ -203,8 +203,16 @@ This is a static web application with no backend required. All data is stored cl
 - IndexedDB API
 - File System Access API
 
-### No Build Process Required
-Just open `index.html` in a browser or deploy to any static hosting service.
+### Cloud Development
+
+Install dependencies and run the Vercel runtime so `/api/*` functions are available:
+
+```bash
+npm install
+npx vercel dev
+```
+
+Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `DATABASE_URL` in Vercel or `.env`. Never expose `CLOUDINARY_API_SECRET` to browser code.
 
 ## Customization
 

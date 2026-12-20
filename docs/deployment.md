@@ -1,6 +1,6 @@
 # Static Deployment
 
-This project can be deployed to GitHub Pages because it uses only HTML, CSS, JavaScript, and browser IndexedDB.
+The frontend can still be served statically for a local IndexedDB demo, but cloud upload/search/folder functionality requires the Vercel serverless API.
 
 ## Vercel deployment
 
@@ -9,10 +9,11 @@ The deployed project is available at `https://bucket-storage.vercel.app`.
 
 ```bash
 cd /home/akuseptian/bucket-repo
-python3 -m http.server 8080
+npm install
+npx vercel dev
 ```
 
-Open `http://127.0.0.1:8080/index.html`. Stop the server with `Ctrl+C`.
+Open the URL shown by Vercel. Configure the four variables from `.env.example` in the Vercel project settings.
 
 ## GitHub Pages
 
@@ -22,7 +23,7 @@ Open `http://127.0.0.1:8080/index.html`. Stop the server with `Ctrl+C`.
 4. Wait for the Pages build and open the URL shown by GitHub.
 5. Test the deployed URL in a private browser window: login, verify the five buckets, create a folder, upload a test file, and search for it.
 
-The public site hosts the application code. Files and accounts remain local to each browser because the application has no backend or shared object storage. Do not claim centralized cloud persistence.
+The public site stores file objects in Cloudinary and metadata in Neon. Cloudinary and database credentials are server-side environment variables only.
 
 ## Pre-deployment checks
 

@@ -763,6 +763,8 @@ let selectedFile = null;
 let selectedFiles = []; // Multi-select support
 let isMultiSelectMode = false;
 let sessionUpdateInterval = null;
+let cloudApiClient = null;
+let cloudMode = false;
 
 // Performance Utilities
 // Debounce function for search and resize events
@@ -938,6 +940,7 @@ async function init() {
         // Make sure currentUser is set
         authManager.currentUser = user;
         fileDB.setUser(user.username);
+        cloudApiClient = (await import('./src/cloud-api.js')).cloudApi(user.username);
         await initializeBuckets();
         await loadFilesFromDB();
         await updateStorageInfo();
@@ -1106,6 +1109,7 @@ async function handleLogin(e) {
         const user = await authManager.login(username, password);
         authManager.currentUser = user; // Ensure it's set
         fileDB.setUser(user.username);
+        cloudApiClient = (await import('./src/cloud-api.js')).cloudApi(user.username);
         
         showAuthMessage('login', 'ACCESS_GRANTED', 'success');
         
@@ -1216,6 +1220,7 @@ async function handleRegister(e) {
             await authManager.login(username, password);
             authManager.currentUser = user;
             fileDB.setUser(user.username);
+            cloudApiClient = (await import('./src/cloud-api.js')).cloudApi(user.username);
             
             // Create welcome guide for new user
             try {
@@ -1533,6 +1538,25 @@ async function confirmPasswordRecovery() {
 
 async function initializeBuckets() {
     if (!bucketModel) return;
+    if (cloudApiClient) {
+        try {
+            const remote = await cloudApiClient.getBuckets();
+            buckets = remote.buckets || [];
+            folders = remote.folders || [];
+            cloudMode = true;
+            if (!buckets.some((bucket) => bucket.bucketId === currentBucketId)) {
+                currentBucketId = buckets[0]?.bucketId || 'bucket-akademik';
+            }
+            currentPath = 'home';
+            currentFolderId = null;
+            renderBuckets();
+            updateBucketInfo();
+            return;
+        } catch (error) {
+            console.warn('Cloud API unavailable; using local IndexedDB fallback:', error.message);
+            cloudMode = false;
+        }
+    }
     const existingBuckets = await fileDB.getBuckets();
     const existingFolders = await fileDB.getFolders();
     const seeded = bucketModel.seedRequiredBuckets(
@@ -1555,11 +1579,11 @@ function renderBuckets() {
     const bucketList = document.getElementById('bucketList');
     if (!bucketList) return;
     bucketList.innerHTML = buckets.map((bucket) => `
-        <div class="bucket-item ${bucket.bucketId === currentBucketId ? 'active' : ''}"
-             onclick="selectBucket('${bucket.bucketId}')" title="${bucket.description || ''}">
-            <div class="bucket-item-name">${bucket.name}</div>
+        <button type="button" class="bucket-item ${bucket.bucketId === currentBucketId ? 'active' : ''}"
+             onclick="selectBucket('${bucket.bucketId}')" title="${bucket.description || ''}" aria-label="Open ${bucket.name}">
+            <div class="bucket-item-name"><span class="bucket-item-icon" aria-hidden="true">▰</span>${bucket.name}</div>
             <div class="bucket-item-description">${bucket.description || 'custom bucket'}</div>
-        </div>
+        </button>
     `).join('');
 }
 
@@ -1603,8 +1627,13 @@ async function createBucket() {
         showStatus('Bucket name already exists', 'error');
         return;
     }
-    await fileDB.addBucket({ id, name, description });
-    buckets = await fileDB.getBuckets();
+    if (cloudMode) {
+        const created = await cloudApiClient.createBucket({ id, name, description });
+        buckets = [...buckets, created];
+    } else {
+        await fileDB.addBucket({ id, name, description });
+        buckets = await fileDB.getBuckets();
+    }
     closeModal('newBucketModal');
     nameInput.value = '';
     descriptionInput.value = '';
@@ -1617,10 +1646,18 @@ async function deleteCurrentBucket() {
     const bucket = buckets.find((item) => item.bucketId === currentBucketId);
     if (!bucket) return;
     if (!confirm(`Delete ${bucket.name} and all files inside it? This cannot be undone.`)) return;
-    await fileDB.deleteBucket(currentBucketId);
-    buckets = await fileDB.getBuckets();
-    folders = await fileDB.getFolders();
-    files = await fileDB.getAllFiles();
+    if (cloudMode) {
+        await cloudApiClient.deleteBucket(currentBucketId);
+        const remote = await cloudApiClient.getBuckets();
+        buckets = remote.buckets || [];
+        folders = remote.folders || [];
+        files = [];
+    } else {
+        await fileDB.deleteBucket(currentBucketId);
+        buckets = await fileDB.getBuckets();
+        folders = await fileDB.getFolders();
+        files = await fileDB.getAllFiles();
+    }
     currentBucketId = buckets[0]?.bucketId || null;
     currentPath = 'home';
     currentFolderId = null;
@@ -1660,6 +1697,17 @@ function renderDashboardBlocks() {
 // Load files from database
 async function loadFilesFromDB() {
     try {
+        if (cloudMode && cloudApiClient) {
+            const remote = await cloudApiClient.getFiles(currentBucketId, document.getElementById('searchBox')?.value || '');
+            files = (remote || []).map((file) => ({
+                ...file,
+                size: formatFileSize(Number(file.sizeBytes) || 0),
+                modified: file.modified || new Date().toISOString(),
+                path: file.folderId || 'home'
+            }));
+            renderDashboardBlocks();
+            return;
+        }
         files = await fileDB.getAllFiles();
         files = files.map((file) => ({
             ...file,
@@ -1782,7 +1830,7 @@ function filterFiles() {
     let filtered;
     const bucketFiles = files.filter((file) => (file.bucketId || 'bucket-akademik') === currentBucketId);
     const bucketFolders = folders
-        .filter((folder) => folder.bucketId === currentBucketId)
+        .filter((folder) => folder.bucketId === currentBucketId && (folder.parentId || null) === (currentFolderId || null))
         .map((folder) => ({
             id: `folder:${folder.folderId || folder.id}`,
             name: folder.name,
@@ -1865,13 +1913,15 @@ function setView(view) {
 }
 
 // Filter by type
-function filterByType(type) {
+function filterByType(type, source = null) {
     currentFilter = type;
-    document.querySelectorAll('.sidebar-item').forEach(item => {
+    document.querySelectorAll('.sidebar-item[data-filter]').forEach(item => {
         item.classList.remove('active');
     });
-    event.target.classList.add('active');
+    const sourceElement = source || (typeof event !== 'undefined' ? event.currentTarget : null);
+    if (sourceElement) sourceElement.classList.add('active');
     renderFiles();
+    if (window.innerWidth <= 760) closeMobileSidebar();
 }
 
 // Show context menu
@@ -2235,6 +2285,12 @@ async function downloadFile() {
     }
     
     try {
+        if (cloudMode && fileToDownload.secureUrl) {
+            window.open(fileToDownload.secureUrl, '_blank', 'noopener');
+            showStatus(`Opening: ${fileToDownload.name}`);
+            hideContextMenu();
+            return;
+        }
         const blob = await fileDB.getFileBlob(fileToDownload.id);
         if (blob) {
             // Simply download without checksum verification for now
@@ -2593,8 +2649,7 @@ async function uploadFiles() {
             
             integrityCheckEl.innerHTML = `✓ CHECKSUM: ${checksum.substring(0, 16)}...`;
             
-            // Simulate upload progress (since IndexedDB is local)
-            await simulateUploadProgress(file.size, (progress) => {
+            const updateUploadProgress = (progress) => {
                 const overallProgress = ((uploadedCount + progress / 100) / totalFiles) * 100;
                 progressBar.style.width = overallProgress + '%';
                 progressText.textContent = Math.round(overallProgress) + '%';
@@ -2607,7 +2662,9 @@ async function uploadFiles() {
                 const bytesProcessed = totalBytesProcessed + (file.size * progress / 100);
                 const speed = bytesProcessed / elapsedTime;
                 uploadSpeedEl.textContent = formatFileSize(speed) + '/s';
-            });
+            };
+            if (cloudMode) updateUploadProgress(15);
+            else await simulateUploadProgress(file.size, updateUploadProgress);
 
             // Create file metadata with checksum
             const fileMetadata = {
@@ -2623,8 +2680,24 @@ async function uploadFiles() {
                 checksum: checksum // Store checksum for integrity verification
             };
 
-            // Store metadata and file blob
-            await fileDB.addFile(fileMetadata, file);
+            if (cloudMode) {
+                const cloudModule = await import('./src/cloud-api.js');
+                const signed = await cloudApiClient.signUpload({
+                    bucketId: currentBucketId,
+                    folderId: currentFolderId,
+                    fileName: file.name
+                });
+                const uploaded = await cloudModule.uploadToCloudinary(file, signed);
+                await cloudApiClient.saveFile({
+                    id: crypto.randomUUID(),
+                    ...fileMetadata,
+                    publicId: uploaded.public_id,
+                    secureUrl: uploaded.secure_url,
+                    resourceType: uploaded.resource_type || 'auto'
+                });
+            } else {
+                await fileDB.addFile(fileMetadata, file);
+            }
             
             uploadedCount++;
             totalBytesProcessed += file.size;
@@ -2742,12 +2815,17 @@ async function createFolder() {
                 bucketId: currentBucketId,
                 parentId: currentFolderId
             };
-            if (folders.some((folder) => folder.bucketId === currentBucketId && folder.name.toLowerCase() === folderName.toLowerCase())) {
+            if (folders.some((folder) => folder.bucketId === currentBucketId && (folder.parentId || null) === (currentFolderId || null) && folder.name.toLowerCase() === folderName.toLowerCase())) {
                 showStatus('Folder name already exists in this bucket', 'error');
                 return;
             }
-            await fileDB.addFolder(newFolder);
-            folders = await fileDB.getFolders();
+            if (cloudMode) {
+                const created = await cloudApiClient.createFolder(currentBucketId, newFolder);
+                folders = [...folders, created];
+            } else {
+                await fileDB.addFolder(newFolder);
+                folders = await fileDB.getFolders();
+            }
             renderDashboardBlocks();
             renderFiles();
             closeModal('newFolderModal');
@@ -2763,7 +2841,9 @@ async function createFolder() {
 // Update storage info
 async function updateStorageInfo() {
     try {
-        const totalBytes = await fileDB.getTotalSize();
+        const totalBytes = cloudMode
+            ? files.reduce((total, file) => total + (Number(file.sizeBytes) || 0), 0)
+            : await fileDB.getTotalSize();
         const maxBytes = 5 * 1024 * 1024 * 1024; // 5 GB storage limit
         const percentage = (totalBytes / maxBytes) * 100;
 
@@ -3602,6 +3682,30 @@ function closeModal(modalId) {
 }
 
 // Mobile Menu Functions
+function toggleSidebar() {
+    const container = document.querySelector('#appContainer .container');
+    if (!container) return;
+    const collapsed = container.classList.toggle('sidebar-collapsed');
+    localStorage.setItem('fileManagerSidebarCollapsed', String(collapsed));
+    const button = document.querySelector('.sidebar-collapse-btn');
+    if (button) {
+        button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        button.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+}
+
+function applySidebarState() {
+    const container = document.querySelector('#appContainer .container');
+    if (!container) return;
+    const collapsed = localStorage.getItem('fileManagerSidebarCollapsed') === 'true';
+    container.classList.toggle('sidebar-collapsed', collapsed);
+    const button = document.querySelector('.sidebar-collapse-btn');
+    if (button) {
+        button.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        button.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+}
+
 function toggleMobileSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
@@ -3625,12 +3729,13 @@ function closeMobileSidebar() {
 // Check if mobile and show/hide menu button
 function checkMobileView() {
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    if (window.innerWidth <= 768) {
+    if (window.innerWidth <= 760) {
         mobileMenuBtn.style.display = 'inline-block';
     } else {
         mobileMenuBtn.style.display = 'none';
         closeMobileSidebar();
     }
+    applySidebarState();
 }
 
 // Setup event listeners
@@ -3668,6 +3773,7 @@ function setupEventListeners() {
     const throttledResize = throttle(checkMobileView, 250);
     window.addEventListener('resize', throttledResize);
     checkMobileView();
+    applySidebarState();
     
     // Close mobile sidebar when clicking on sidebar items
     document.querySelectorAll('.sidebar-item').forEach(item => {
