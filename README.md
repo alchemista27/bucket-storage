@@ -76,6 +76,26 @@ The following screenshots show the deployed mobile interface, bucket navigation,
 
 ![Dashboard overview](assets/dashboard-overview.jpg)
 
+### Testing Evidence
+
+The following screenshots document the working bucket, folder, upload, and search workflows:
+
+#### Create a New Folder
+
+![Create a new folder modal](assets/testing-buat-folder-baru.jpg)
+
+![New folder created inside the bucket](assets/hasil-folder-baru.jpg)
+
+#### Upload a File
+
+![File upload progress](assets/testing-upload.jpg)
+
+#### Search Files
+
+![Search result in the workspace](assets/hasil-pencarian.jpg)
+
+![Search feature on a mobile browser](assets/testing-fitur-pencarian.png)
+
 ## Default Admin Account
 
 - **Username:** `admin`
